@@ -1,58 +1,61 @@
+
 import "./SubjectHealth.css";
 
-function SubjectHealth({ subjects }) {
+function SubjectHealth({ subjects = [] }) {
+
+    const minimumAttendance = Number(
+        localStorage.getItem("attendEaseMinimumAttendance") || 80
+    );
 
     const getPercentage = (attended, total) => {
-
         if (!total || total <= 0) {
             return 0;
         }
 
-        return ((attended / total) * 100).toFixed(1);
+        return Number(((attended / total) * 100).toFixed(1));
     };
 
+    const getStatus = (percentage, total) => {
 
-    const getStatus = (percentage) => {
-
-        if (percentage >= 85) {
+        if (total <= 0) {
             return {
-                text: "Can miss more classes",
+                text: "No attendance recorded",
+                className: "neutral"
+            };
+        }
+
+        if (percentage >= minimumAttendance) {
+            return {
+                text: "Good attendance",
                 className: "safe"
             };
         }
 
-        if (percentage >= 75) {
+        if (percentage >= minimumAttendance-5) {
             return {
-                text: "Only 1 safe leave left",
+                text: "Attendance needs attention",
                 className: "warning"
             };
         }
 
         return {
-            text: "Attend your next class",
-            className: "danger"
+            text: "Critical",
+            className: "critical"
         };
     };
 
-
     return (
-
         <div className="subject-health">
 
             <div className="subject-health-header">
-
                 <div>
-                    <h2>
-                        Subject Health
-                    </h2>
-
+                    <h2>Subject Health</h2>
                     <p>
-                        Track each subject individually
+                        Track your attendance subject by subject
+                        (Minimum required: {minimumAttendance}%)
                     </p>
                 </div>
-
             </div>
-
 
             <div className="subject-list">
 
@@ -60,99 +63,68 @@ function SubjectHealth({ subjects }) {
 
                     <div className="empty-subjects">
                         No subjects found in your timetable.
+                        Add subjects to your timetable to get started.
                     </div>
 
                 ) : (
 
                     subjects.map((subject) => {
 
-                        const percentage =
-                            Number(
-                                getPercentage(
-                                    subject.attended,
-                                    subject.total
-                                )
-                            );
+                        const percentage = getPercentage(
+                            subject.attended,
+                            subject.total
+                        );
 
-
-                        const status =
-                            getStatus(percentage);
-
+                        const status = getStatus(
+                            percentage,
+                            subject.total
+                        );
 
                         return (
-
                             <div
                                 className="subject-card"
-                                key={subject.id}
+                                key={subject.id ?? subject.name}
                             >
 
                                 <div className="subject-top">
-
-                                    <h3>
-                                        {subject.name}
-                                    </h3>
-
-                                    <strong>
-                                        {percentage}%
-                                    </strong>
-
+                                    <h3>{subject.name}</h3>
+                                    <strong>{percentage}%</strong>
                                 </div>
-
 
                                 <div className="progress-background">
-
                                     <div
-                                        className="progress-fill"
+                                        className={`progress-fill ${status.className}`}
                                         style={{
-                                            width:
-                                                `${Math.min(
-                                                    percentage,
-                                                    100
-                                                )}%`
+                                            width: `${Math.min(
+                                                Math.max(percentage, 0),
+                                                100
+                                            )}%`
                                         }}
                                     />
-
                                 </div>
-
 
                                 <div className="subject-bottom">
 
                                     <span>
-                                        {subject.attended} /{" "}
-                                        {subject.total} Classes
+                                        {subject.attended || 0} / {subject.total || 0} Lecture Hours
                                     </span>
 
-
-                                    <span
-                                        className={
-                                            `subject-status ${status.className}`
-                                        }
-                                    >
-
-                                        <span className="status-dot">
-                                            ●
-                                        </span>
-
+                                    <span className={`subject-status ${status.className}`}>
+                                        <span className="status-dot">●</span>
                                         {status.text}
-
                                     </span>
 
                                 </div>
 
                             </div>
-
                         );
-
                     })
 
                 )}
 
             </div>
-
         </div>
-
     );
 }
-
 
 export default SubjectHealth;

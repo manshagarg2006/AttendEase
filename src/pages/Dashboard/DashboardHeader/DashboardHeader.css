@@ -1,322 +1,208 @@
+
 /* =========================================
    DASHBOARD HEADER
 ========================================= */
 
 .dashboard-header {
     width: 100%;
-    height: 125px;
-
+    min-height: 130px;
     box-sizing: border-box;
-
-    padding: 24px 32px;
+    padding: 24px 30px;
 
     background: #ffffff;
-
     border: 1px solid #f0eef7;
-    border-radius: 22px;
+    border-radius: 20px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
 
     margin-bottom: 24px;
 
-    box-shadow: 0 4px 18px rgba(124, 58, 237, 0.06);
+    box-shadow: 0 5px 20px rgba(50, 40, 90, 0.045);
 }
-
 
 /* =========================================
-   LEFT SIDE — GREETING
+   WELCOME SECTION
 ========================================= */
 
-.dashboard-header > div:first-child {
+.dashboard-welcome {
     display: flex;
     flex-direction: column;
-
     justify-content: center;
-
     gap: 5px;
-
-    margin: 0;
-    padding: 0;
+    min-width: 0;
 }
-
-
-/* Greeting */
 
 .dashboard-header h1 {
     margin: 0;
     padding: 0;
-
-    font-size: 30px;
-    line-height: 1.15;
-
-    font-weight: 700;
-
-    letter-spacing: -0.5px;
-
-    color: #111827;
+    color: #202a44;
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.7px;
 }
-
-
-/* Subtitle */
 
 .dashboard-header p {
     margin: 0;
     padding: 0;
-
-    font-size: 15px;
-    line-height: 1.4;
-
-    color: #64748b;
+    color: #8991a5;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
+/* Date */
+
+.dashboard-date {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 7px;
+    color: #8065cf;
+    font-size: 11px;
+    font-weight: 550;
+}
+
+.dashboard-date svg {
+    flex-shrink: 0;
+}
 
 /* =========================================
-   RIGHT SIDE — ALL ACTIONS
+   HEADER ACTIONS
 ========================================= */
 
 .header-actions {
     display: flex;
-
     align-items: center;
-
-    gap: 10px;
-
-    margin: 0;
-    padding: 0;
+    gap: 11px;
+    flex-shrink: 0;
 }
-
 
 /* =========================================
    EDIT ATTENDANCE BUTTON
 ========================================= */
 
 .edit-attendance-btn {
-    height: 42px;
-
-    padding: 0 16px;
-
+    min-height: 42px;
+    padding: 0 17px;
     box-sizing: border-box;
 
-    border: 1px solid #e5d8ff;
-
+    border: 1px solid #e7defc;
     border-radius: 11px;
 
-    background: #f7f1ff;
-
-    color: #7c3aed;
+    background: #f5f1ff;
+    color: #7654d6;
 
     font-family: inherit;
-
-    font-size: 13px;
-
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 650;
 
     cursor: pointer;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
     white-space: nowrap;
-
     transition: all 0.2s ease;
 }
 
-
 .edit-attendance-btn:hover {
-    background: #7c3aed;
-
-    border-color: #7c3aed;
-
+    background: #7654d6;
+    border-color: #7654d6;
     color: #ffffff;
-
-    transform: translateY(-1px);
-
-    box-shadow: 0 5px 12px rgba(124, 58, 237, 0.18);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(118, 84, 214, 0.2);
 }
 
-
 /* =========================================
-   NOTIFICATION + PROFILE BUTTONS
+   ICON BUTTONS
 ========================================= */
 
 .header-icon-btn {
+    position: relative;
     width: 42px;
-
     height: 42px;
-
     padding: 0;
-
     box-sizing: border-box;
 
-    border: 1px solid #e5d8ff;
-
+    border: 1px solid #eeebf5;
     border-radius: 11px;
 
-    background: #faf8ff;
-
-    color: #7c3aed;
+    background: #ffffff;
+    color: #737b91;
 
     display: flex;
-
     align-items: center;
-
     justify-content: center;
 
     cursor: pointer;
-
     text-decoration: none;
-
     transition: all 0.2s ease;
 }
 
-
-/* =========================================
-   ICONS
-========================================= */
-
 .header-icon-btn svg {
-    display: block;
-
     width: 21px;
-
     height: 21px;
-
-    color: currentColor;
-
-    stroke-width: 2;
+    stroke-width: 1.9;
 }
-
-
-/* Profile icon */
-
-.header-icon-btn:last-child svg {
-    width: 25px;
-
-    height: 25px;
-}
-
-
-/* =========================================
-   ICON HOVER
-========================================= */
 
 .header-icon-btn:hover {
-    background: #f3edff;
-
-    border-color: #d9c9ff;
-
-    color: #6d28d9;
-
-    transform: translateY(-1px);
-
-    box-shadow: 0 4px 10px rgba(124, 58, 237, 0.08);
+    background: #f5f1ff;
+    border-color: #e1d7fa;
+    color: #7654d6;
+    transform: translateY(-2px);
 }
-
 
 /* =========================================
    RESPONSIVE
 ========================================= */
 
-@media (max-width: 700px) {
-
+@media (max-width: 800px) {
     .dashboard-header {
-        height: auto;
-
-        min-height: 110px;
-
-        padding: 20px 22px;
+        padding: 21px;
     }
-
 
     .dashboard-header h1 {
-        font-size: 25px;
-    }
-
-
-    .dashboard-header p {
-        font-size: 14px;
-    }
-
-
-    .header-actions {
-        gap: 7px;
-    }
-
-
-    .edit-attendance-btn {
-        height: 38px;
-
-        padding: 0 12px;
-
-        font-size: 12px;
-    }
-
-
-    .header-icon-btn {
-        width: 38px;
-
-        height: 38px;
-    }
-
-
-    .header-icon-btn svg {
-        width: 19px;
-
-        height: 19px;
-    }
-
-
-    .header-icon-btn:last-child svg {
-        width: 22px;
-
-        height: 22px;
+        font-size: 24px;
     }
 }
 
-
-/* =========================================
-   VERY SMALL SCREENS
-========================================= */
-
-@media (max-width: 480px) {
-
+@media (max-width: 600px) {
     .dashboard-header {
-        padding: 18px;
-
-        gap: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+        gap: 18px;
     }
-
-
-    .dashboard-header h1 {
-        font-size: 22px;
-    }
-
-
-    .dashboard-header p {
-        font-size: 13px;
-    }
-
 
     .header-actions {
-        gap: 6px;
+        width: 100%;
+        justify-content: flex-start;
     }
 
+    .dashboard-header h1 {
+        font-size: 23px;
+    }
+
+    .dashboard-header p {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .dashboard-header {
+        padding: 16px;
+    }
 
     .edit-attendance-btn {
-        padding: 0 10px;
-
+        padding: 0 11px;
         font-size: 11px;
     }
 
+    .header-actions {
+        gap: 8px;
+    }
 
     .header-icon-btn {
-        width: 36px;
-
-        height: 36px;
+        width: 38px;
+        height: 38px;
     }
 }

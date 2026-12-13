@@ -1,3 +1,4 @@
+
 /* =========================================
    ATTENDEASE SETTINGS PAGE
 ========================================= */
@@ -9,9 +10,7 @@
     box-sizing: border-box;
 }
 
-/* =========================================
-   HEADER
-========================================= */
+/* HEADER */
 
 .settings-header {
     margin-bottom: 28px;
@@ -21,40 +20,36 @@
     margin: 0;
     font-size: 32px;
     font-weight: 700;
-    color: #252525;
+    color: #25213a;
+    letter-spacing: -0.5px;
 }
 
 .settings-header p {
     margin: 8px 0 0;
-    color: #777;
-    font-size: 15px;
+    color: #888294;
+    font-size: 14px;
 }
 
-
-/* =========================================
-   SETTINGS CARDS
-========================================= */
+/* SETTINGS CARDS */
 
 .settings-card {
     width: 100%;
-    max-width: 900px;
+    max-width: 950px;
     box-sizing: border-box;
-
-    background: rgba(255, 255, 255, 0.92);
-
-    border: 1px solid #eee6f7;
-    border-radius: 20px;
-
-    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #eee8f7;
+    border-radius: 18px;
+    padding: 25px 28px;
     margin-bottom: 20px;
-
-    box-shadow: 0 5px 18px rgba(80, 40, 120, 0.06);
+    box-shadow: 0 4px 16px rgba(80, 40, 120, 0.045);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
+.settings-card:hover {
+    box-shadow: 0 7px 22px rgba(80, 40, 120, 0.08);
+}
 
-/* =========================================
-   CARD HEADER
-========================================= */
+/* CARD HEADERS */
 
 .settings-card-header {
     margin-bottom: 22px;
@@ -62,24 +57,19 @@
 
 .settings-card-header h2 {
     margin: 0;
-
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
-
-    color: #333;
+    color: #302943;
 }
 
 .settings-card-header p {
     margin: 7px 0 0;
-
     font-size: 13px;
-    color: #888;
+    color: #91899d;
+    line-height: 1.5;
 }
 
-
-/* =========================================
-   PROFILE FORM
-========================================= */
+/* PROFILE FORM */
 
 .settings-form {
     display: flex;
@@ -90,62 +80,49 @@
 .settings-field {
     display: flex;
     align-items: center;
-
-    gap: 20px;
+    gap: 22px;
 }
 
 .settings-field label {
-    width: 140px;
-
-    font-size: 14px;
+    width: 165px;
+    flex-shrink: 0;
+    font-size: 13px;
     font-weight: 600;
-
-    color: #333;
+    color: #494257;
 }
 
 .settings-field input {
-    width: 260px;
-
-    padding: 11px 13px;
-
-    border: 1px solid #ddd5e8;
+    width: 100%;
+    max-width: 420px;
+    padding: 11px 14px;
+    border: 1px solid #e5deef;
     border-radius: 10px;
-
-    background: #ffffff;
-
-    color: #333;
-
-    font-size: 14px;
-
+    background: #fcfbfe;
+    color: #302943;
+    font-size: 13px;
     outline: none;
-
     box-sizing: border-box;
+    transition: 0.2s ease;
+}
 
-    transition: 0.2s;
+.settings-field input::placeholder {
+    color: #aaa2b5;
 }
 
 .settings-field input:focus {
-    border-color: #6b2fd1;
-
-    box-shadow:
-        0 0 0 3px rgba(107, 47, 209, 0.08);
+    border-color: #8b5bd6;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(139, 91, 214, 0.10);
 }
 
-
-/* =========================================
-   SETTINGS OPTIONS
-========================================= */
+/* SETTINGS OPTIONS */
 
 .settings-option {
     display: flex;
-
     align-items: center;
     justify-content: space-between;
-
     gap: 25px;
-
     padding: 17px 0;
-
     border-bottom: 1px solid #f0edf4;
 }
 
@@ -154,322 +131,192 @@
     padding-bottom: 0;
 }
 
-.settings-option > div {
+.settings-option > div:first-child {
     display: flex;
-
     flex-direction: column;
-
     gap: 6px;
 }
 
 .settings-option strong {
-    font-size: 15px;
-
-    color: #333;
+    font-size: 14px;
+    font-weight: 650;
+    color: #393247;
 }
 
 .settings-option span {
     font-size: 12px;
-
-    color: #888;
+    color: #91899d;
+    line-height: 1.5;
 }
 
+/* ATTENDANCE INPUT */
 
-/* =========================================
-   SELECT
-========================================= */
+.attendance-input {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
 
-.settings-option select {
-    width: 100px;
-
-    padding: 9px 12px;
-
-    border: 1px solid #ddd5e8;
-
+.attendance-input input {
+    width: 85px;
+    padding: 10px 12px;
+    border: 1px solid #e2d9ef;
     border-radius: 10px;
-
-    background: #ffffff;
-
-    color: #333;
-
-    font-size: 14px;
-
+    background: #fcfbfe;
+    color: #5424bd;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
     outline: none;
-
-    cursor: pointer;
+    box-sizing: border-box;
 }
 
-.settings-option select:focus {
-    border-color: #6b2fd1;
+.attendance-input input:focus {
+    border-color: #8b5bd6;
+    box-shadow: 0 0 0 3px rgba(139, 91, 214, 0.10);
 }
 
+.attendance-input span {
+    color: #6b2fd1;
+    font-size: 14px;
+    font-weight: 700;
+}
 
-/* =========================================
-   TOGGLE SWITCH
-========================================= */
+/* TOGGLE SWITCH */
 
 .settings-toggle {
     position: relative;
-
-    width: 50px;
+    width: 49px;
     height: 27px;
-
     flex-shrink: 0;
-
     border: none;
-
     border-radius: 30px;
-
-    background: #d8d2df;
-
+    background: #d9d3e1;
     cursor: pointer;
-
     padding: 0;
-
-    transition: 0.25s;
+    transition: 0.25s ease;
 }
 
 .settings-toggle span {
     position: absolute;
-
     width: 21px;
     height: 21px;
-
     left: 3px;
     top: 3px;
-
     background: #ffffff;
-
     border-radius: 50%;
-
-    box-shadow:
-        0 2px 5px rgba(0, 0, 0, 0.15);
-
-    transition: 0.25s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    transition: 0.25s ease;
 }
 
 .settings-toggle.active {
-    background: #6b2fd1;
+    background: #7540ce;
 }
 
 .settings-toggle.active span {
-    transform: translateX(23px);
+    transform: translateX(22px);
 }
 
+.settings-toggle:focus-visible {
+    outline: 3px solid rgba(117, 64, 206, 0.25);
+    outline-offset: 3px;
+}
 
-/* =========================================
-   DATA MANAGEMENT BUTTONS
-========================================= */
+/* BUTTONS */
 
 .settings-buttons {
     display: flex;
-
     flex-wrap: wrap;
-
     gap: 12px;
 }
-
-
-/* =========================================
-   COMMON BUTTON
-========================================= */
 
 .settings-save,
 .settings-export,
 .settings-reset {
     border: none;
-
-    border-radius: 11px;
-
-    padding: 11px 20px;
-
-    font-size: 14px;
-
-    font-weight: 600;
-
+    border-radius: 10px;
+    padding: 11px 19px;
+    font-size: 13px;
+    font-weight: 650;
     cursor: pointer;
-
-    transition: 0.2s;
+    transition: 0.2s ease;
 }
 
+.settings-save:hover,
+.settings-export:hover,
+.settings-reset:hover {
+    transform: translateY(-2px);
+}
 
-/* =========================================
-   SAVE
-========================================= */
+/* SAVE BUTTON */
 
 .settings-save {
     background: #6b2fd1;
-
     color: #ffffff;
+    box-shadow: 0 3px 9px rgba(107, 47, 209, 0.16);
 }
 
 .settings-save:hover {
-    background: #5424bd;
-
-    transform: translateY(-1px);
+    background: #5523b5;
 }
 
-
-/* =========================================
-   EXPORT
-========================================= */
+/* EXPORT BUTTON */
 
 .settings-export {
-    background: #f1e8ff;
-
-    color: #5424bd;
+    background: #f1eaff;
+    color: #6534b8;
 }
 
 .settings-export:hover {
-    background: #e7d9fa;
-
-    transform: translateY(-1px);
+    background: #e7dafa;
 }
 
-
-/* =========================================
-   RESET
-========================================= */
+/* RESET BUTTON */
 
 .settings-reset {
     background: #fff0f0;
-
     color: #c0392b;
 }
 
 .settings-reset:hover {
-    background: #ffe0e0;
-
-    transform: translateY(-1px);
+    background: #ffe1e1;
 }
 
-
-/* =========================================
-   ABOUT
-========================================= */
+/* ABOUT */
 
 .about-settings {
     display: flex;
-
     align-items: center;
 }
 
 .about-settings h2 {
-    margin: 0 0 6px;
-
+    margin: 0 0 7px;
     color: #6b2fd1;
-
-    font-size: 20px;
+    font-size: 21px;
 }
 
 .about-settings p {
-    margin: 0 0 5px;
-
-    color: #555;
-
+    margin: 0 0 6px;
+    color: #696174;
     font-size: 13px;
 }
 
 .about-settings span {
-    color: #999;
-
+    color: #a39bad;
     font-size: 12px;
 }
 
-
-/* =========================================
-   HOVER EFFECT ON CARDS
-========================================= */
-
-.settings-card {
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.settings-card:hover {
-    box-shadow:
-        0 8px 24px rgba(80, 40, 120, 0.09);
-}
-
-
-/* =========================================
-   RESPONSIVE
-========================================= */
-
-@media (max-width: 700px) {
-
-    .settings-page {
-        padding: 20px;
-    }
-
-    .settings-header h1 {
-        font-size: 27px;
-    }
-
-    .settings-card {
-        padding: 20px;
-    }
-
-    .settings-field {
-        flex-direction: column;
-
-        align-items: flex-start;
-
-        gap: 8px;
-    }
-
-    .settings-field label {
-        width: auto;
-    }
-
-    .settings-field input {
-        width: 100%;
-    }
-
-    .settings-option {
-        align-items: flex-start;
-    }
-
-    .settings-option select {
-        width: 90px;
-    }
-
-    .settings-buttons {
-        flex-direction: column;
-    }
-
-    .settings-save,
-    .settings-export,
-    .settings-reset {
-        width: 100%;
-    }
-}
-
-/* =========================================
-   DARK MODE
-========================================= */
+/* DARK MODE */
 
 body.dark-mode {
     background: #17121f;
     color: #f5f1fa;
 }
 
-body.dark-mode .layout {
-    background: #17121f;
-}
-
-body.dark-mode .main {
-    background: #17121f;
-}
-
-body.dark-mode .content {
-    background: #17121f;
-}
-
-
-/* SETTINGS PAGE */
-
+body.dark-mode .layout,
+body.dark-mode .main,
+body.dark-mode .content,
 body.dark-mode .settings-page {
     background: #17121f;
 }
@@ -482,13 +329,10 @@ body.dark-mode .settings-header p {
     color: #b9b0c5;
 }
 
-
-/* CARDS */
-
 body.dark-mode .settings-card {
     background: #241d2e;
     border-color: #3b3048;
-    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
 }
 
 body.dark-mode .settings-card-header h2 {
@@ -499,8 +343,7 @@ body.dark-mode .settings-card-header p {
     color: #aaa0b5;
 }
 
-
-/* PROFILE INPUTS */
+/* DARK MODE PROFILE */
 
 body.dark-mode .settings-field label {
     color: #eee8f4;
@@ -516,8 +359,7 @@ body.dark-mode .settings-field input::placeholder {
     color: #9d93a8;
 }
 
-
-/* SETTINGS OPTIONS */
+/* DARK MODE OPTIONS */
 
 body.dark-mode .settings-option {
     border-color: #3b3048;
@@ -531,20 +373,22 @@ body.dark-mode .settings-option span {
     color: #aaa0b5;
 }
 
+/* DARK MODE ATTENDANCE INPUT */
 
-/* SELECT */
-
-body.dark-mode .settings-option select {
+body.dark-mode .attendance-input input {
     background: #30273b;
     border-color: #4a3d58;
-    color: #ffffff;
+    color: #c5a5ff;
 }
 
+body.dark-mode .attendance-input span {
+    color: #c5a5ff;
+}
 
-/* ABOUT */
+/* DARK MODE ABOUT */
 
 body.dark-mode .about-settings h2 {
-    color: #a875ff;
+    color: #b58aff;
 }
 
 body.dark-mode .about-settings p {
@@ -553,4 +397,72 @@ body.dark-mode .about-settings p {
 
 body.dark-mode .about-settings span {
     color: #918699;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 700px) {
+    .settings-page {
+        padding: 20px;
+    }
+
+    .settings-header h1 {
+        font-size: 27px;
+    }
+
+    .settings-card {
+        padding: 20px;
+    }
+
+    .settings-field {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .settings-field label {
+        width: auto;
+    }
+
+    .settings-field input {
+        width: 100%;
+        max-width: none;
+    }
+
+    .settings-option {
+        align-items: center;
+        gap: 12px;
+    }
+
+    .settings-option > div:first-child {
+        flex: 1;
+    }
+
+    .attendance-input input {
+        width: 70px;
+    }
+
+    .settings-buttons {
+        flex-direction: column;
+    }
+
+    .settings-save,
+    .settings-export,
+    .settings-reset {
+        width: 100%;
+    }
+}
+
+@media (max-width: 400px) {
+    .settings-page {
+        padding: 14px;
+    }
+
+    .settings-card {
+        padding: 17px;
+    }
+
+    .settings-option {
+        align-items: flex-start;
+    }
 }

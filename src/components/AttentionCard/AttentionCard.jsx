@@ -1,42 +1,52 @@
+
 import { AlertTriangle, CheckCircle } from "lucide-react";
 import "./AttentionCard.css";
 
 function AttentionCard({ subjects = [] }) {
 
+    // Read the minimum attendance requirement
+    const savedMinimum = Number(
+        localStorage.getItem("attendEaseMinimumAttendance")
+    );
+
     const minimumAttendance =
-        Number(
-            localStorage.getItem(
-                "attendEaseMinimumAttendance"
-            )
-        ) || 75;
+        Number.isFinite(savedMinimum) &&
+        savedMinimum > 0 &&
+        savedMinimum <= 100
+            ? savedMinimum
+            : 80;
 
+    // Find subjects below the required attendance
+    const subjectsNeedingAttention = subjects
+        .map((subject) => {
 
-    const subjectsNeedingAttention =
-        subjects.filter((subject) => {
-
-            const attended =
-                Number(subject.attended) || 0;
-
-            const total =
-                Number(subject.total) || 0;
-
-            if (total === 0) {
-                return false;
-            }
+            const attended = Number(subject.attended) || 0;
+            const total = Number(subject.total) || 0;
 
             const percentage =
-                (attended / total) * 100;
+                total > 0
+                    ? (attended / total) * 100
+                    : 0;
 
-            return percentage < minimumAttendance;
-        });
-
+            return {
+                ...subject,
+                percentage,
+                deficit: minimumAttendance - percentage
+            };
+        })
+        .filter(
+            (subject) =>
+                subject.total > 0 &&
+                subject.percentage < minimumAttendance
+        )
+        .sort(
+            (a, b) => a.percentage - b.percentage
+        );
 
     const hasAttention =
         subjectsNeedingAttention.length > 0;
 
-
     return (
-
         <div
             className={
                 hasAttention
@@ -48,17 +58,14 @@ function AttentionCard({ subjects = [] }) {
             <div className="attention-header">
 
                 <div className="attention-icon">
-
                     {hasAttention ? (
-                        <AlertTriangle size={24} />
+                        <AlertTriangle size={22} />
                     ) : (
-                        <CheckCircle size={24} />
+                        <CheckCircle size={22} />
                     )}
-
                 </div>
 
                 <div>
-
                     <h2>
                         {hasAttention
                             ? "Attention Needed"
@@ -67,69 +74,41 @@ function AttentionCard({ subjects = [] }) {
 
                     <p>
                         {hasAttention
-                            ? "Some subjects need your attention."
-                            : "Your attendance is on track."}
+                            ? `${subjectsNeedingAttention.length} subject(s) below your attendance requirement.`
+                            : "All recorded subjects meet your attendance requirement."}
                     </p>
-
                 </div>
 
             </div>
-
 
             {hasAttention && (
 
                 <div className="attention-list">
 
-                    {subjectsNeedingAttention.map(
-                        (subject) => {
+                    {subjectsNeedingAttention.map((subject) => (
 
-                            const attended =
-                                Number(
-                                    subject.attended
-                                ) || 0;
+                        <div
+                            className="attention-item"
+                            key={subject.id ?? subject.name}
+                        >
 
-                            const total =
-                                Number(
-                                    subject.total
-                                ) || 0;
+                            <div className="attention-subject-info">
 
-                            const percentage =
-                                total > 0
-                                    ? (
-                                        attended /
-                                        total
-                                    ) * 100
-                                    : 0;
+                                <strong>{subject.name}</strong>
 
-                            return (
+                                <span>
+                                    {subject.percentage.toFixed(1)}% attendance
+                                </span>
 
-                                <div
-                                    className="attention-item"
-                                    key={subject.id}
-                                >
+                            </div>
 
-                                    <div>
+                            <span className="attention-warning">
+                                {subject.deficit.toFixed(1)}% below target
+                            </span>
 
-                                        <strong>
-                                            {subject.name}
-                                        </strong>
+                        </div>
 
-                                        <span>
-                                            {percentage.toFixed(1)}%
-                                            {" "}attendance
-                                        </span>
-
-                                    </div>
-
-                                    <span className="attention-warning">
-                                        Below {minimumAttendance}%
-                                    </span>
-
-                                </div>
-
-                            );
-                        }
-                    )}
+                    ))}
 
                 </div>
 

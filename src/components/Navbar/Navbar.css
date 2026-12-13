@@ -1,3 +1,209 @@
-.navbar{
-    height:20px;
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.navbar {
+    min-height: 88px;
+    width: 100%;
+    padding: 18px 36px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    background: #ffffff;
+    border-bottom: 1px solid #f0eef7;
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.navbar-heading h2 {
+    margin: 0;
+    color: #202a44;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.navbar-heading p {
+    margin: 5px 0 0;
+    color: #9299ac;
+    font-size: 12px;
+}
+
+/* =========================================
+   NAVBAR ACTIONS
+========================================= */
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* =========================================
+   SEARCH
+========================================= */
+
+.navbar-search {
+    width: 245px;
+    height: 42px;
+    padding: 0 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    background: #f8f7fc;
+    border: 1px solid #efedf5;
+    border-radius: 11px;
+    color: #9299ac;
+}
+
+.navbar-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: #29324a;
+    font-size: 12px;
+}
+
+.navbar-search input::placeholder {
+    color: #a4a9b8;
+}
+
+.search-shortcut {
+    white-space: nowrap;
+    font-size: 10px;
+    color: #a4a9b8;
+}
+
+/* =========================================
+   NOTIFICATIONS
+========================================= */
+
+.navbar-notification {
+    position: relative;
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #efedf5;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #737b91;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.navbar-notification:hover {
+    background: #f5f1ff;
+    color: #7654d6;
+}
+
+.notification-dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    background: #f26b82;
+    border: 2px solid #ffffff;
+}
+
+/* =========================================
+   USER PROFILE
+========================================= */
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.navbar-avatar {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ece6ff;
+    color: #7654d6;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.navbar-user-info strong {
+    display: block;
+    color: #29324a;
+    font-size: 12px;
+}
+
+.navbar-user-info span {
+    display: block;
+    margin-top: 3px;
+    color: #9ca3b8;
+    font-size: 10px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .navbar {
+        padding: 16px 22px;
+    }
+
+    .navbar-search {
+        width: 190px;
+    }
+}
+
+@media (max-width: 650px) {
+    .navbar {
+        padding: 15px 18px;
+        flex-wrap: wrap;
+    }
+
+    .navbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .navbar-search {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .navbar-heading h2 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .navbar-user-info,
+    .navbar-user > svg,
+    .search-shortcut {
+        display: none;
+    }
 }

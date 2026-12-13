@@ -1,67 +1,104 @@
+
 import { useState } from "react";
-import { CalendarDays, ArrowLeft, CheckCircle2, AlertTriangle } from "lucide-react";
+import {
+    CalendarDays,
+    ArrowLeft,
+    CheckCircle2,
+    AlertTriangle
+} from "lucide-react";
+
 import "./PlannerCard.css";
 
-function PlannerCard({ subjects }) {
+function PlannerCard({ subjects = [] }) {
 
     const [plannerOpen, setPlannerOpen] = useState(false);
     const [selectedSubjects, setSelectedSubjects] = useState([]);
 
-    const toggleSubject = (subjectName) => {
+    // Use the minimum attendance requirement from Settings
+    const savedMinimum = Number(
+        localStorage.getItem("attendEaseMinimumAttendance")
+    );
+
+    const minimumAttendance =
+        Number.isFinite(savedMinimum) &&
+        savedMinimum > 0 &&
+        savedMinimum <= 100
+            ? savedMinimum
+            : 80;
+
+    // Identify subjects using their unique IDs
+    const getSubjectKey = (subject) =>
+        subject.id ?? subject.name;
+
+    // Select or deselect a subject
+    const toggleSubject = (subjectKey) => {
 
         setSelectedSubjects((current) => {
 
-            if (current.includes(subjectName)) {
-                return current.filter((name) => name !== subjectName);
+            if (current.includes(subjectKey)) {
+                return current.filter(
+                    (key) => key !== subjectKey
+                );
             }
 
-            return [...current, subjectName];
+            return [...current, subjectKey];
         });
     };
 
-
+    // Calculate attendance after missing one class
     const getLeaveResult = (subject) => {
 
-        const futureAttended = subject.attended;
+        const attended = Number(subject.attended) || 0;
+        const total = Number(subject.total) || 0;
 
-        // Each class = 2 attendance points
-        const futureTotal = subject.total + 2;
+        // Each missed class adds 2 lecture hours
+        const futureTotal = total + 2;
 
         const futurePercentage =
-            (futureAttended / futureTotal) * 100;
+            (attended / futureTotal) * 100;
 
-        return futurePercentage;
+        return {
+            currentPercentage:
+                total > 0
+                    ? (attended / total) * 100
+                    : 0,
+
+            futurePercentage
+        };
     };
 
-
+    // Determine whether taking leave is safe
     const getStatus = (percentage) => {
 
-        if (percentage >= 75) {
+        if (percentage >= minimumAttendance) {
             return "safe";
         }
 
-        if (percentage >= 70) {
+        if (percentage >= minimumAttendance - 5) {
             return "warning";
         }
 
         return "danger";
     };
 
+    const selectedSubjectList = subjects.filter(
+        (subject) =>
+            selectedSubjects.includes(getSubjectKey(subject))
+    );
 
     if (plannerOpen) {
 
         return (
-
             <div className="planner-card planner-open">
 
                 <button
+                    type="button"
                     className="planner-back"
                     onClick={() => setPlannerOpen(false)}
                 >
                     <ArrowLeft size={18} />
                     Back
                 </button>
-
 
                 <div className="planner-title">
 
@@ -73,181 +110,192 @@ function PlannerCard({ subjects }) {
                         <h2>Leave Planner</h2>
 
                         <p>
-                            Select the classes you want to miss tomorrow.
+                            Select the classes you are considering missing.
                         </p>
                     </div>
 
                 </div>
 
-
                 <div className="planner-subjects">
 
-                    {subjects.map((subject) => (
+                    {subjects.length === 0 ? (
 
-                        <label
-                            className={
-                                selectedSubjects.includes(subject.name)
-                                    ? "planner-subject selected"
-                                    : "planner-subject"
-                            }
-                            key={subject.id}
-                        >
+                        <div className="planner-empty">
+                            <CalendarDays size={20} />
 
-                            <input
-                                type="checkbox"
-                                checked={selectedSubjects.includes(subject.name)}
-                                onChange={() =>
-                                    toggleSubject(subject.name)
-                                }
-                            />
+                            <span>
+                                No subjects available. Add subjects to your timetable first.
+                            </span>
+                        </div>
 
-                            <div>
+                    ) : (
 
-                                <strong>
-                                    {subject.name}
-                                </strong>
+                        subjects.map((subject) => {
 
-                                <span>
-                                    Current:{" "}
-                                    {Math.round(
-                                        (subject.attended / subject.total) * 100
-                                    )}
-                                    %
-                                </span>
+                            const subjectKey = getSubjectKey(subject);
 
-                            </div>
+                            const selected =
+                                selectedSubjects.includes(subjectKey);
 
-                        </label>
+                            const attended =
+                                Number(subject.attended) || 0;
 
-                    ))}
+                            const total =
+                                Number(subject.total) || 0;
+
+                            const currentPercentage =
+                                total > 0
+                                    ? (attended / total) * 100
+                                    : 0;
+
+                            return (
+                                <label
+                                    className={
+                                        selected
+                                            ? "planner-subject selected"
+                                            : "planner-subject"
+                                    }
+                                    key={subjectKey}
+                                >
+
+                                    <input
+                                        type="checkbox"
+                                        checked={selected}
+                                        onChange={() =>
+                                            toggleSubject(subjectKey)
+                                        }
+                                    />
+
+                                    <div>
+                                        <strong>{subject.name}</strong>
+
+                                        <span>
+                                            Current attendance:{" "}
+                                            {currentPercentage.toFixed(1)}%
+                                        </span>
+                                    </div>
+
+                                </label>
+                            );
+                        })
+
+                    )}
 
                 </div>
-
 
                 {selectedSubjects.length > 0 && (
 
                     <div className="planner-results">
 
-                        <h3>
-                            Leave Analysis
-                        </h3>
+                        <h3>Leave Analysis</h3>
 
+                        <p className="planner-result-subtitle">
+                            Estimated attendance after missing one class per selected subject.
+                        </p>
 
-                        {subjects
-                            .filter((subject) =>
-                                selectedSubjects.includes(subject.name)
-                            )
-                            .map((subject) => {
+                        {selectedSubjectList.map((subject) => {
 
-                                const futurePercentage =
-                                    getLeaveResult(subject);
+                            const result = getLeaveResult(subject);
 
-                                const status =
-                                    getStatus(futurePercentage);
+                            const status = getStatus(
+                                result.futurePercentage
+                            );
 
-                                return (
+                            return (
+                                <div
+                                    className={`planner-result ${status}`}
+                                    key={getSubjectKey(subject)}
+                                >
 
-                                    <div
-                                        className={`planner-result ${status}`}
-                                        key={subject.id}
-                                    >
+                                    <div className="result-info">
 
-                                        <div className="result-info">
+                                        <strong>{subject.name}</strong>
 
-                                            <strong>
-                                                {subject.name}
-                                            </strong>
-
-                                            <span>
-                                                After leave:{" "}
-                                                {futurePercentage.toFixed(1)}%
-                                            </span>
-
-                                        </div>
-
-
-                                        <div className="result-status">
-
-                                            {status === "safe" && (
-                                                <>
-                                                    <CheckCircle2 size={18} />
-                                                    Safe to take leave
-                                                </>
-                                            )}
-
-                                            {status === "warning" && (
-                                                <>
-                                                    <AlertTriangle size={18} />
-                                                    Close to 75%
-                                                </>
-                                            )}
-
-                                            {status === "danger" && (
-                                                <>
-                                                    <AlertTriangle size={18} />
-                                                    Leave not recommended
-                                                </>
-                                            )}
-
-                                        </div>
+                                        <span>
+                                            After leave:{" "}
+                                            {result.futurePercentage.toFixed(1)}%
+                                        </span>
 
                                     </div>
 
-                                );
+                                    <div className="result-status">
 
-                            })}
+                                        {status === "safe" && (
+                                            <>
+                                                <CheckCircle2 size={17} />
+                                                Meets {minimumAttendance}% requirement
+                                            </>
+                                        )}
+
+                                        {status === "warning" && (
+                                            <>
+                                                <AlertTriangle size={17} />
+                                                Close to attendance limit
+                                            </>
+                                        )}
+
+                                        {status === "danger" && (
+                                            <>
+                                                <AlertTriangle size={17} />
+                                                Below {minimumAttendance}% requirement
+                                            </>
+                                        )}
+
+                                    </div>
+
+                                </div>
+                            );
+                        })}
 
                     </div>
 
                 )}
 
-
-                {selectedSubjects.length === 0 && (
+                {selectedSubjects.length === 0 && subjects.length > 0 && (
 
                     <div className="planner-empty">
-
                         <CalendarDays size={20} />
 
                         <span>
-                            Select at least one subject to see the leave analysis.
+                            Select at least one subject to see your leave analysis.
                         </span>
-
                     </div>
 
                 )}
 
-            </div>
+                <p className="planner-disclaimer">
+                    This is an estimate based on one missed class (2 lecture hours).
+                    Your actual attendance may change with future classes.
+                </p>
 
+            </div>
         );
     }
 
-
     return (
-
         <div className="planner-card">
 
-            <div>
+            <div className="planner-main-content">
 
                 <div className="planner-icon">
                     <CalendarDays size={26} />
                 </div>
-
 
                 <div className="planner-content">
 
                     <h2>Leave Planner</h2>
 
                     <p>
-                        Planning to take a leave? Check your attendance
-                        before you decide.
+                        Planning to take a leave? Check how it could
+                        affect your attendance before deciding.
                     </p>
 
                 </div>
 
             </div>
 
-
             <button
+                type="button"
                 className="planner-button"
                 onClick={() => setPlannerOpen(true)}
             >
@@ -256,7 +304,6 @@ function PlannerCard({ subjects }) {
             </button>
 
         </div>
-
     );
 }
 

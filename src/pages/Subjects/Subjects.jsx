@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import "./Subjects.css";
 
@@ -36,15 +37,11 @@ function getSavedSubjects() {
     try {
         const saved = localStorage.getItem("attendEaseSubjects");
 
-        if (!saved) {
-            return defaultSubjects;
-        }
+        if (!saved) return defaultSubjects;
 
         const savedSubjects = JSON.parse(saved);
 
-        if (!Array.isArray(savedSubjects)) {
-            return defaultSubjects;
-        }
+        if (!Array.isArray(savedSubjects)) return defaultSubjects;
 
         return defaultSubjects.map((subject) => {
             const savedSubject = savedSubjects.find(
@@ -71,14 +68,12 @@ function getSavedSubjects() {
 }
 
 function getPercentage(attended, total) {
-    if (total <= 0) {
-        return 0;
-    }
+    if (total <= 0) return 0;
 
     return Math.round((attended / total) * 100);
 }
 
-function getStatus(percentage, total) {
+function getStatus(percentage, total, minimumAttendance) {
     if (total <= 0) {
         return {
             text: "No Attendance",
@@ -86,14 +81,14 @@ function getStatus(percentage, total) {
         };
     }
 
-    if (percentage >= 80) {
+    if (percentage >= minimumAttendance) {
         return {
             text: "Good",
             className: "good"
         };
     }
 
-    if (percentage >= 75) {
+    if (percentage >= minimumAttendance-5) {
         return {
             text: "Warning",
             className: "warning"
@@ -109,48 +104,42 @@ function getStatus(percentage, total) {
 function Subjects() {
     const [subjects] = useState(getSavedSubjects);
 
+    const minimumAttendance = Number(
+        localStorage.getItem("attendEaseMinimumAttendance") || 80
+    );
+
     return (
         <div className="subjects-page">
 
-            {/* HEADER */}
             <div className="subjects-header">
-
                 <div>
                     <h1>Subjects</h1>
-
                     <p>
                         Track your attendance for each subject
+                        (Minimum required: {minimumAttendance}%)
                     </p>
                 </div>
 
                 <div className="subject-count">
                     {subjects.length} Subjects
                 </div>
-
             </div>
 
-
-            {/* SUBJECT CARDS */}
             <div className="subjects-grid">
 
                 {subjects.map((subject) => {
                     const attended = Number(subject.attended) || 0;
                     const total = Number(subject.total) || 0;
 
-                    const percentage = getPercentage(
-                        attended,
-                        total
-                    );
+                    const percentage = getPercentage(attended, total);
 
                     const status = getStatus(
                         percentage,
-                        total
+                        total,
+                        minimumAttendance
                     );
 
-                    const missed = Math.max(
-                        0,
-                        total - attended
-                    );
+                    const missed = Math.max(0, total - attended);
 
                     return (
                         <div
@@ -158,30 +147,15 @@ function Subjects() {
                             key={subject.id}
                         >
 
-                            {/* SUBJECT HEADER */}
                             <div className="subject-card-header">
-
-
                                 <div className="subject-title">
-
-                                    <h2>
-                                        {subject.code}
-                                    </h2>
-
-                                    <p>
-                                        {subject.name}
-                                    </p>
-
+                                    <h2>{subject.code}</h2>
+                                    <p>{subject.name}</p>
                                 </div>
-
                             </div>
 
-
-                            {/* ATTENDANCE */}
                             <div className="attendance-main">
-
                                 <div>
-
                                     <span className="attendance-label">
                                         Attendance
                                     </span>
@@ -189,76 +163,39 @@ function Subjects() {
                                     <div className="percentage">
                                         {percentage}%
                                     </div>
-
                                 </div>
 
-                                <span
-                                    className={`status-badge ${status.className}`}
-                                >
+                                <span className={`status-badge ${status.className}`}>
                                     {status.text}
                                 </span>
-
                             </div>
 
-
-                            {/* PROGRESS BAR */}
                             <div className="progress-section">
-
                                 <div className="progress-track">
-
                                     <div
                                         className={`progress-fill ${status.className}`}
                                         style={{
-                                            width: `${percentage}%`
+                                            width: `${Math.min(percentage, 100)}%`
                                         }}
                                     />
-
                                 </div>
-
                             </div>
 
-
-                            {/* STATISTICS */}
                             <div className="attendance-stats">
-
                                 <div className="stat">
-
-                                    <span>
-                                        Attended
-                                    </span>
-
-                                    <strong>
-                                        {attended}
-                                    </strong>
-
+                                    <span>Attended</span>
+                                    <strong>{attended}</strong>
                                 </div>
 
-
                                 <div className="stat">
-
-                                    <span>
-                                        Total Classes
-                                    </span>
-
-                                    <strong>
-                                        {total}
-                                    </strong>
-
+                                    <span>Total Classes</span>
+                                    <strong>{total}</strong>
                                 </div>
 
-
                                 <div className="stat">
-
-                                    <span>
-                                        Missed
-                                    </span>
-
-                                    <strong>
-                                        {missed}
-                                    </strong>
-
+                                    <span>Missed</span>
+                                    <strong>{missed}</strong>
                                 </div>
-
                             </div>
 
                         </div>
@@ -266,7 +203,6 @@ function Subjects() {
                 })}
 
             </div>
-
         </div>
     );
 }

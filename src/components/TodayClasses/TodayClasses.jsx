@@ -1,12 +1,14 @@
+
 import "./TodayClasses.css";
 
 function TodayClasses({
-    attendanceStatus,
+    attendanceStatus = {},
     onAttendanceChange,
-    todayClasses
+    todayClasses = []
 }) {
-    // No classes today
-    if (!todayClasses || todayClasses.length === 0) {
+
+    // No classes scheduled today
+    if (todayClasses.length === 0) {
         return (
             <div className="today-card holiday-today-card">
                 <div className="holiday-content">
@@ -14,9 +16,7 @@ function TodayClasses({
                         🏖️
                     </div>
 
-                    <h2>
-                        Holiday
-                    </h2>
+                    <h2>Holiday</h2>
 
                     <p>
                         No classes are scheduled for today.
@@ -30,14 +30,17 @@ function TodayClasses({
         );
     }
 
+    const markedClasses = todayClasses.filter(
+        (item) => attendanceStatus[item.id]
+    ).length;
+
     return (
         <div className="today-card">
 
             <div className="today-header">
+
                 <div>
-                    <h2>
-                        Today's Classes
-                    </h2>
+                    <h2>Today's Classes</h2>
 
                     <p>
                         Mark your attendance for today's classes
@@ -45,38 +48,30 @@ function TodayClasses({
                 </div>
 
                 <span className="class-count">
-                    {todayClasses.length}{" "}
-                    {todayClasses.length === 1
-                        ? "Class"
-                        : "Classes"}
+                    {markedClasses}/{todayClasses.length} Marked
                 </span>
+
             </div>
 
             <div className="class-list">
 
                 {todayClasses.map((item) => {
 
-                    // IMPORTANT:
-                    // Attendance status is stored using the UNIQUE
-                    // class ID, not the subject name.
-                    const status =
-                        attendanceStatus?.[item.id];
+                    const status = attendanceStatus[item.id];
 
                     return (
                         <div
-                            className="class-card"
+                            className={`class-card ${
+                                status ? `class-${status}` : ""
+                            }`}
                             key={item.id}
                         >
 
                             <div className="class-info">
 
-                                <h3>
-                                    {item.subject}
-                                </h3>
+                                <h3>{item.subject}</h3>
 
-                                <p>
-                                    {item.time}
-                                </p>
+                                <p>{item.time}</p>
 
                             </div>
 
@@ -85,43 +80,45 @@ function TodayClasses({
                                 <div className="attendance-buttons">
 
                                     <button
+                                        type="button"
                                         className={
                                             status === "present"
                                                 ? "present selected"
                                                 : "present"
                                         }
-
                                         disabled={
+                                            status === "present" ||
                                             status === "absent"
                                         }
-
                                         onClick={() =>
-                                            onAttendanceChange(
+                                            onAttendanceChange?.(
                                                 item.id,
                                                 "present"
                                             )
                                         }
+                                        aria-label={`Mark ${item.subject} present`}
                                     >
                                         ✓ Present
                                     </button>
 
                                     <button
+                                        type="button"
                                         className={
                                             status === "absent"
                                                 ? "absent selected"
                                                 : "absent"
                                         }
-
                                         disabled={
-                                            status === "present"
+                                            status === "present" ||
+                                            status === "absent"
                                         }
-
                                         onClick={() =>
-                                            onAttendanceChange(
+                                            onAttendanceChange?.(
                                                 item.id,
                                                 "absent"
                                             )
                                         }
+                                        aria-label={`Mark ${item.subject} absent`}
                                     >
                                         ✕ Absent
                                     </button>
@@ -130,9 +127,10 @@ function TodayClasses({
 
                                 {status && (
                                     <button
+                                        type="button"
                                         className="edit-attendance"
                                         onClick={() =>
-                                            onAttendanceChange(
+                                            onAttendanceChange?.(
                                                 item.id,
                                                 "edit"
                                             )
@@ -149,6 +147,7 @@ function TodayClasses({
                 })}
 
             </div>
+
         </div>
     );
 }

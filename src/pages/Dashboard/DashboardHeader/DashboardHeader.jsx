@@ -1,14 +1,42 @@
+
 import "./DashboardHeader.css";
-import { Bell, UserCircle2 } from "lucide-react";
+import { Bell, UserCircle2, CalendarDays } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function DashboardHeader({ onEditAttendance }) {
+
+    const hour = new Date().getHours();
+
+    const greeting =
+        hour < 12
+            ? "Good Morning"
+            : hour < 17
+            ? "Good Afternoon"
+            : "Good Evening";
+
+    const today = new Date().toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
     return (
         <div className="dashboard-header">
 
-            <div>
-                <h1>Good Evening 👋</h1>
-                <p>Ready to conquer today's lectures?</p>
+            <div className="dashboard-welcome">
+
+                <h1>{greeting} 👋</h1>
+
+                <p>
+                    Ready to conquer today's lectures?
+                </p>
+
+                <div className="dashboard-date">
+                    <CalendarDays size={15} />
+                    <span>{today}</span>
+                </div>
+
             </div>
 
             <div className="header-actions">
@@ -16,6 +44,7 @@ function DashboardHeader({ onEditAttendance }) {
                 <button
                     className="edit-attendance-btn"
                     onClick={onEditAttendance}
+                    type="button"
                 >
                     Edit Attendance
                 </button>
@@ -25,15 +54,15 @@ function DashboardHeader({ onEditAttendance }) {
                     type="button"
                     aria-label="Notifications"
                 >
-                    <Bell size={26} />
+                    <Bell size={21} />
                 </button>
 
                 <Link
-                    to="/login"
+                    to="/profile"
                     className="header-icon-btn"
-                    aria-label="Login"
+                    aria-label="My Profile"
                 >
-                    <UserCircle2 size={30} />
+                    <UserCircle2 size={25} />
                 </Link>
 
             </div>

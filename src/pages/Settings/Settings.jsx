@@ -1,8 +1,8 @@
-import { useState,useEffect } from "react";
+
+import { useState, useEffect } from "react";
 import "./Settings.css";
 
 function Settings() {
-
     const [name, setName] = useState(
         localStorage.getItem("attendEaseName") || ""
     );
@@ -11,9 +11,22 @@ function Settings() {
         localStorage.getItem("attendEaseRollNumber") || ""
     );
 
-    const [minimumAttendance, setMinimumAttendance] = useState(
-        Number(localStorage.getItem("attendEaseMinimumAttendance")) || 75
+    const [college, setCollege] = useState(
+        localStorage.getItem("attendEaseCollege") || ""
     );
+
+    const [department, setDepartment] = useState(
+        localStorage.getItem("attendEaseDepartment") || ""
+    );
+
+    const [course, setCourse] = useState(
+        localStorage.getItem("attendEaseCourse") || ""
+    );
+
+    const [minimumAttendance, setMinimumAttendance] = useState(() => {
+        const saved = localStorage.getItem("attendEaseMinimumAttendance");
+        return saved !== null ? Number(saved) : 75;
+    });
 
     const [lowAttendanceWarning, setLowAttendanceWarning] = useState(
         localStorage.getItem("attendEaseLowWarning") !== "false"
@@ -24,345 +37,285 @@ function Settings() {
     );
 
     useEffect(() => {
-    if (darkMode) {
-        document.body.classList.add("dark-mode");
-    } else {
-        document.body.classList.remove("dark-mode");
-    }
-}, [darkMode]);
+        document.body.classList.toggle("dark-mode", darkMode);
+    }, [darkMode]);
 
     const saveSettings = () => {
+        if (
+            !Number.isFinite(minimumAttendance) ||
+            minimumAttendance < 0 ||
+            minimumAttendance > 100
+        ) {
+            alert("Please enter an attendance percentage between 0 and 100.");
+            return;
+        }
 
-        localStorage.setItem(
-            "attendEaseName",
-            name
-        );
-
-        localStorage.setItem(
-            "attendEaseRollNumber",
-            rollNumber
-        );
-
+        localStorage.setItem("attendEaseName", name);
+        localStorage.setItem("attendEaseRollNumber", rollNumber);
+        localStorage.setItem("attendEaseCollege", college);
+        localStorage.setItem("attendEaseDepartment", department);
+        localStorage.setItem("attendEaseCourse", course);
         localStorage.setItem(
             "attendEaseMinimumAttendance",
-            minimumAttendance
+            String(minimumAttendance)
         );
-
         localStorage.setItem(
             "attendEaseLowWarning",
-            lowAttendanceWarning
+            String(lowAttendanceWarning)
         );
-
-        localStorage.setItem(
-            "attendEaseDarkMode",
-            darkMode
-        );
+        localStorage.setItem("attendEaseDarkMode", String(darkMode));
 
         alert("Settings saved successfully!");
     };
 
-
     const resetSettings = () => {
-
-        const confirmReset = window.confirm(
+        const confirmed = window.confirm(
             "Are you sure you want to reset your settings?"
         );
 
-        if (!confirmReset) {
-            return;
-        }
+        if (!confirmed) return;
 
-        localStorage.removeItem("attendEaseName");
-        localStorage.removeItem("attendEaseRollNumber");
-        localStorage.removeItem("attendEaseMinimumAttendance");
-        localStorage.removeItem("attendEaseLowWarning");
-        localStorage.removeItem("attendEaseDarkMode");
+        const keys = [
+            "attendEaseName",
+            "attendEaseRollNumber",
+            "attendEaseCollege",
+            "attendEaseDepartment",
+            "attendEaseCourse",
+            "attendEaseMinimumAttendance",
+            "attendEaseLowWarning",
+            "attendEaseDarkMode"
+        ];
+
+        keys.forEach((key) => localStorage.removeItem(key));
 
         setName("");
         setRollNumber("");
+        setCollege("");
+        setDepartment("");
+        setCourse("");
         setMinimumAttendance(75);
         setLowAttendanceWarning(true);
         setDarkMode(false);
 
+        document.body.classList.remove("dark-mode");
+
         alert("Settings reset successfully!");
     };
 
-
     const exportAttendance = () => {
-
-        const savedSubjects =
-            localStorage.getItem("attendEaseSubjects");
+        const savedSubjects = localStorage.getItem("attendEaseSubjects");
 
         if (!savedSubjects) {
             alert("No attendance data available.");
             return;
         }
 
-        const subjects = JSON.parse(savedSubjects);
+        try {
+            const subjects = JSON.parse(savedSubjects);
 
-        let csv =
-            "Subject,Attended,Total Classes,Attendance Percentage\n";
-
-        subjects.forEach((subject) => {
-
-            const attended =
-                Number(subject.attended) || 0;
-
-            const total =
-                Number(subject.total) || 0;
-
-            const percentage =
-                total > 0
-                    ? Math.round((attended / total) * 100)
-                    : 0;
-
-            const subjectName =
-                subject.code || subject.name || "Subject";
-
-            csv +=
-                `${subjectName},${attended},${total},${percentage}%\n`;
-        });
-
-
-        const blob = new Blob(
-            [csv],
-            {
-                type: "text/csv"
+            if (!Array.isArray(subjects) || subjects.length === 0) {
+                alert("No attendance data available.");
+                return;
             }
-        );
 
-        const url =
-            URL.createObjectURL(blob);
+            const escapeCSV = (value) =>
+                `"${String(value ?? "").replace(/"/g, '""')}"`;
 
-        const link =
-            document.createElement("a");
+            let csv = "Subject,Lecture Hours Attended,Total Lecture Hours,Attendance Percentage\n";
 
-        link.href = url;
-        link.download =
-            "AttendEase_Attendance.csv";
+            subjects.forEach((subject) => {
+                const attended = Number(subject.attended) || 0;
+                const total = Number(subject.total) || 0;
 
-        link.click();
+                const percentage =
+                    total > 0
+                        ? Math.round((attended / total) * 100)
+                        : 0;
 
-        URL.revokeObjectURL(url);
+                const subjectName =
+                    subject.code || subject.name || "Subject";
+
+                csv += [
+                    escapeCSV(subjectName),
+                    attended,
+                    total,
+                    `${percentage}%`
+                ].join(",") + "\n";
+            });
+
+            const blob = new Blob(["\uFEFF" + csv], {
+                type: "text/csv;charset=utf-8;"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "AttendEase_Attendance.csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error("Export error:", error);
+            alert("Unable to export attendance data.");
+        }
     };
 
-
     const resetAttendance = () => {
-
-        const confirmReset = window.confirm(
-            "Are you sure you want to reset all attendance?"
+        const confirmed = window.confirm(
+            "Are you sure you want to reset all attendance? This action cannot be undone."
         );
 
-        if (!confirmReset) {
-            return;
-        }
-
-        const savedSubjects =
-            localStorage.getItem("attendEaseSubjects");
-
-        if (!savedSubjects) {
-            alert("No attendance data found.");
-            return;
-        }
+        if (!confirmed) return;
 
         try {
+            const savedSubjects = localStorage.getItem("attendEaseSubjects");
 
-            const subjects =
-                JSON.parse(savedSubjects);
+            if (!savedSubjects) {
+                alert("No attendance data found.");
+                return;
+            }
 
-            const resetSubjects =
-                subjects.map((subject) => ({
-                    ...subject,
-                    attended: 0,
-                    total: 0
-                }));
+            const subjects = JSON.parse(savedSubjects);
+
+            if (!Array.isArray(subjects)) {
+                alert("Unable to reset attendance data.");
+                return;
+            }
+
+            const resetSubjects = subjects.map((subject) => ({
+                ...subject,
+                attended: 0,
+                total: 0
+            }));
 
             localStorage.setItem(
                 "attendEaseSubjects",
                 JSON.stringify(resetSubjects)
             );
 
-            alert(
-                "Attendance has been reset successfully!"
-            );
-
+            alert("Attendance has been reset successfully!");
             window.location.reload();
-
         } catch (error) {
-
-            console.error(error);
-
-            alert(
-                "Unable to reset attendance."
-            );
+            console.error("Reset error:", error);
+            alert("Unable to reset attendance.");
         }
     };
 
-
     return (
-
         <div className="settings-page">
 
             <div className="settings-header">
-
-                <h1>
-                    Settings
-                </h1>
-
-                <p>
-                    Customize your AttendEase experience.
-                </p>
-
+                <h1>Settings</h1>
+                <p>Manage your profile and customize your AttendEase experience.</p>
             </div>
-
 
             {/* PROFILE */}
 
             <div className="settings-card">
-
                 <div className="settings-card-header">
-
-                    <h2>
-                        Profile
-                    </h2>
-
-                    <p>
-                        Manage your student information.
-                    </p>
-
+                    <h2>Student Profile</h2>
+                    <p>Manage your personal and academic information.</p>
                 </div>
-
 
                 <div className="settings-form">
 
                     <div className="settings-field">
-
-                        <label>
-                            Student Name
-                        </label>
-
+                        <label>Student Name</label>
                         <input
                             type="text"
                             value={name}
-                            onChange={(event) =>
-                                setName(event.target.value)
-                            }
+                            onChange={(e) => setName(e.target.value)}
                             placeholder="Enter your name"
                         />
-
                     </div>
 
-
                     <div className="settings-field">
-
-                        <label>
-                            Roll Number
-                        </label>
-
+                        <label>Roll Number</label>
                         <input
                             type="text"
                             value={rollNumber}
-                            onChange={(event) =>
-                                setRollNumber(event.target.value)
-                            }
+                            onChange={(e) => setRollNumber(e.target.value)}
                             placeholder="Enter your roll number"
                         />
+                    </div>
 
+                    <div className="settings-field">
+                        <label>College / University</label>
+                        <input
+                            type="text"
+                            value={college}
+                            onChange={(e) => setCollege(e.target.value)}
+                            placeholder="Enter your college name"
+                        />
+                    </div>
+
+                    <div className="settings-field">
+                        <label>Department</label>
+                        <input
+                            type="text"
+                            value={department}
+                            onChange={(e) => setDepartment(e.target.value)}
+                            placeholder="e.g. Computer Science"
+                        />
+                    </div>
+
+                    <div className="settings-field">
+                        <label>Course</label>
+                        <input
+                            type="text"
+                            value={course}
+                            onChange={(e) => setCourse(e.target.value)}
+                            placeholder="e.g. B.Tech"
+                        />
                     </div>
 
                 </div>
-
             </div>
 
-
-            {/* ATTENDANCE */}
+            {/* ATTENDANCE PREFERENCES */}
 
             <div className="settings-card">
-
                 <div className="settings-card-header">
-
-                    <h2>
-                        Attendance
-                    </h2>
-
-                    <p>
-                        Configure your attendance preferences.
-                    </p>
-
+                    <h2>Attendance Preferences</h2>
+                    <p>Set attendance requirements according to your college rules.</p>
                 </div>
 
-
                 <div className="settings-option">
-
                     <div>
-
-                        <strong>
-                            Minimum Attendance
-                        </strong>
-
+                        <strong>Minimum Attendance Requirement</strong>
                         <span>
-                            Attendance below this percentage will be considered low.
+                            Set the minimum percentage required by your college.
                         </span>
-
                     </div>
 
-
-                    <select
-                        value={minimumAttendance}
-                        onChange={(event) =>
-                            setMinimumAttendance(
-                                Number(event.target.value)
-                            )
-                        }
-                    >
-
-                        <option value={60}>
-                            60%
-                        </option>
-
-                        <option value={65}>
-                            65%
-                        </option>
-
-                        <option value={70}>
-                            70%
-                        </option>
-
-                        <option value={75}>
-                            75%
-                        </option>
-
-                        <option value={80}>
-                            80%
-                        </option>
-
-                        <option value={85}>
-                            85%
-                        </option>
-
-                        <option value={90}>
-                            90%
-                        </option>
-
-                    </select>
-
+                    <div className="attendance-input">
+                        <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={minimumAttendance}
+                            onChange={(e) =>
+                                setMinimumAttendance(
+                                    e.target.value === ""
+                                        ? ""
+                                        : Number(e.target.value)
+                                )
+                            }
+                        />
+                        <span>%</span>
+                    </div>
                 </div>
 
-
                 <div className="settings-option">
-
                     <div>
-
-                        <strong>
-                            Low Attendance Warning
-                        </strong>
-
+                        <strong>Low Attendance Warning</strong>
                         <span>
-                            Show warnings when attendance is below the required percentage.
+                            Show warnings when attendance falls below your requirement.
                         </span>
-
                     </div>
-
 
                     <button
                         type="button"
@@ -371,53 +324,30 @@ function Settings() {
                                 ? "settings-toggle active"
                                 : "settings-toggle"
                         }
+                        aria-label="Toggle low attendance warning"
+                        aria-pressed={lowAttendanceWarning}
                         onClick={() =>
-                            setLowAttendanceWarning(
-                                !lowAttendanceWarning
-                            )
+                            setLowAttendanceWarning(!lowAttendanceWarning)
                         }
                     >
-
                         <span />
-
                     </button>
-
                 </div>
-
             </div>
-
 
             {/* APPEARANCE */}
 
             <div className="settings-card">
-
                 <div className="settings-card-header">
-
-                    <h2>
-                        Appearance
-                    </h2>
-
-                    <p>
-                        Customize how AttendEase looks.
-                    </p>
-
+                    <h2>Appearance</h2>
+                    <p>Customize how AttendEase looks.</p>
                 </div>
 
-
                 <div className="settings-option">
-
                     <div>
-
-                        <strong>
-                            Dark Mode
-                        </strong>
-
-                        <span>
-                            Switch between light and dark mode.
-                        </span>
-
+                        <strong>Dark Mode</strong>
+                        <span>Switch between light and dark mode.</span>
                     </div>
-
 
                     <button
                         type="button"
@@ -426,39 +356,24 @@ function Settings() {
                                 ? "settings-toggle active"
                                 : "settings-toggle"
                         }
-                        onClick={() =>
-                            setDarkMode(!darkMode)
-                        }
+                        aria-label="Toggle dark mode"
+                        aria-pressed={darkMode}
+                        onClick={() => setDarkMode(!darkMode)}
                     >
-
                         <span />
-
                     </button>
-
                 </div>
-
             </div>
 
-
-            {/* DATA */}
+            {/* DATA MANAGEMENT */}
 
             <div className="settings-card">
-
                 <div className="settings-card-header">
-
-                    <h2>
-                        Data Management
-                    </h2>
-
-                    <p>
-                        Manage your attendance data.
-                    </p>
-
+                    <h2>Data Management</h2>
+                    <p>Export or manage your attendance records.</p>
                 </div>
 
-
                 <div className="settings-buttons">
-
                     <button
                         type="button"
                         className="settings-save"
@@ -466,7 +381,6 @@ function Settings() {
                     >
                         Save Settings
                     </button>
-
 
                     <button
                         type="button"
@@ -476,7 +390,6 @@ function Settings() {
                         Export Attendance
                     </button>
 
-
                     <button
                         type="button"
                         className="settings-reset"
@@ -484,28 +397,16 @@ function Settings() {
                     >
                         Reset Attendance
                     </button>
-
                 </div>
-
             </div>
-
 
             {/* RESET SETTINGS */}
 
             <div className="settings-card">
-
                 <div className="settings-card-header">
-
-                    <h2>
-                        Reset Settings
-                    </h2>
-
-                    <p>
-                        Restore AttendEase settings to their default values.
-                    </p>
-
+                    <h2>Reset Settings</h2>
+                    <p>Restore your profile and preferences to their defaults.</p>
                 </div>
-
 
                 <button
                     type="button"
@@ -514,31 +415,16 @@ function Settings() {
                 >
                     Reset Settings
                 </button>
-
             </div>
-
 
             {/* ABOUT */}
 
             <div className="settings-card about-settings">
-
-
                 <div>
-
-                    <h2>
-                        AttendEase
-                    </h2>
-
-                    <p>
-                        Smart Attendance Management System
-                    </p>
-
-                    <span>
-                        Version 1.0.0
-                    </span>
-
+                    <h2>AttendEase</h2>
+                    <p>Smart Attendance Management System</p>
+                    <span>Version 1.0.0</span>
                 </div>
-
             </div>
 
         </div>
